@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <title>Zadatak 6 - Datum graf</title>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <style>
+    body { font-family: Arial; }
+
+    .line {
+      fill: none;
+      stroke: steelblue;
+      stroke-width: 3;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+
+var parseDate = d3.timeParse("%Y-%m-%d");
+
+var data = [
+  { datum: parseDate("2025-01-01"), vrijednost: 10 },
+  { datum: parseDate("2025-02-01"), vrijednost: 15 },
+  { datum: parseDate("2025-03-01"), vrijednost: 8 },
+  { datum: parseDate("2025-04-01"), vrijednost: 20 },
+  { datum: parseDate("2025-05-01"), vrijednost: 25 },
+  { datum: parseDate("2025-06-01"), vrijednost: 18 },
+  { datum: parseDate("2025-07-01"), vrijednost: 30 },
+  { datum: parseDate("2025-08-01"), vrijednost: 28 },
+  { datum: parseDate("2025-09-01"), vrijednost: 35 },
+  { datum: parseDate("2025-10-01"), vrijednost: 27 }
+];
+
+var margin = { top: 60, right: 30, bottom: 80, left: 70 };
+var width = 900 - margin.left - margin.right;
+var height = 500 - margin.top - margin.bottom;
+
+var svg = d3.select("body")
+  .append("svg")
+  .attr("width", width + margin.left + margin.right)
+  .attr("height", height + margin.top + margin.bottom)
+  .append("g")
+  .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+var x = d3.scaleTime()
+  .domain(d3.extent(data, d => d.datum))
+  .range([0, width]);
+
+var y = d3.scaleLinear()
+  .domain([0, d3.max(data, d => d.vrijednost)])
+  .nice()
+  .range([height, 0]);
+
+svg.append("g")
+  .attr("transform", "translate(0," + height + ")")
+  .call(d3.axisBottom(x));
+
+svg.append("g")
+  .call(d3.axisLeft(y));
+
+var line = d3.line()
+  .x(d => x(d.datum))
+  .y(d => y(d.vrijednost));
+
+svg.append("path")
+  .datum(data)
+  .attr("class", "line")
+  .attr("d", line);
+
+svg.selectAll("circle")
+  .data(data)
+  .enter()
+  .append("circle")
+  .attr("cx", d => x(d.datum))
+  .attr("cy", d => y(d.vrijednost))
+  .attr("r", 4)
+  .attr("fill", "steelblue");
+
+svg.append("text")
+  .attr("x", width / 2)
+  .attr("y", height + 50)
+  .attr("text-anchor", "middle")
+  .style("font-weight", "bold")
+  .text("Vrijeme");
+
+svg.append("text")
+  .attr("transform", "rotate(-90)")
+  .attr("x", -height / 2)
+  .attr("y", -45)
+  .attr("text-anchor", "middle")
+  .style("font-weight", "bold")
+  .text("Vrijednost");
+
+svg.append("text")
+  .attr("class", "title")
+  .attr("x", width / 2)
+  .attr("y", -20)
+  .attr("text-anchor", "middle")
+  .text("Linijski graf kroz vrijeme");
+
+</script>
+
+</body>
+</html>

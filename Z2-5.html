@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <title>Zadatak 5 - Erasmus linijski graf</title>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <style>
+    body { font-family: Arial; }
+
+    .line {
+      fill: none;
+      stroke-width: 3;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+
+  var podaci = [
+    { godina: 2021, odgoj: 84, visoko: 38, mladi: 122 },
+    { godina: 2022, odgoj: 147, visoko: 67, mladi: 148 },
+    { godina: 2023, odgoj: 261, visoko: 63, mladi: 183 },
+    { godina: 2024, odgoj: 315, visoko: 70, mladi: 216 },
+    { godina: 2025, odgoj: 352, visoko: 67, mladi: 213 }
+  ];
+
+  var margin = { top: 60, right: 250, bottom: 100, left: 80 };
+  var width = 1000 - margin.left - margin.right;
+  var height = 500 - margin.top - margin.bottom;
+
+  var svg = d3.select("body")
+    .append("svg")
+    .attr("width", width + margin.left + margin.right)
+    .attr("height", height + margin.top + margin.bottom)
+    .append("g")
+    .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+  var x = d3.scalePoint()
+    .domain(podaci.map(d => d.godina))
+    .range([0, width]);
+
+  var y = d3.scaleLinear()
+    .domain([0, d3.max(podaci, d => Math.max(d.odgoj, d.visoko, d.mladi))])
+    .nice()
+    .range([height, 0]);
+
+  svg.append("g")
+    .attr("transform", "translate(0," + height + ")")
+    .call(d3.axisBottom(x));
+
+  svg.append("g")
+    .call(d3.axisLeft(y));
+
+  svg.append("text")
+    .attr("x", width / 2)
+    .attr("y", height + 50)
+    .attr("text-anchor", "middle")
+    .style("font-weight", "bold")
+    .text("Godina");
+
+  svg.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -height / 2)
+    .attr("y", -50)
+    .attr("text-anchor", "middle")
+    .style("font-weight", "bold")
+    .text("Broj projekata");
+
+  svg.append("text")
+    .attr("class", "title")
+    .attr("x", width / 2)
+    .attr("y", -20)
+    .attr("text-anchor", "middle")
+    .text("Erasmus prijave kroz godine");
+
+  var lineOdgoj = d3.line()
+    .x(d => x(d.godina))
+    .y(d => y(d.odgoj));
+
+  var lineVisoko = d3.line()
+    .x(d => x(d.godina))
+    .y(d => y(d.visoko));
+
+  var lineMladi = d3.line()
+    .x(d => x(d.godina))
+    .y(d => y(d.mladi));
+
+  svg.append("path")
+    .datum(podaci)
+    .attr("class", "line")
+    .attr("d", lineOdgoj)
+    .attr("stroke", "blue");
+
+  svg.append("path")
+    .datum(podaci)
+    .attr("class", "line")
+    .attr("d", lineVisoko)
+    .attr("stroke", "red");
+
+  svg.append("path")
+    .datum(podaci)
+    .attr("class", "line")
+    .attr("d", lineMladi)
+    .attr("stroke", "green");
+
+  svg.selectAll(".dot1")
+    .data(podaci)
+    .enter()
+    .append("circle")
+    .attr("cx", d => x(d.godina))
+    .attr("cy", d => y(d.odgoj))
+    .attr("r", 4)
+    .attr("fill", "blue");
+
+  svg.selectAll(".dot2")
+    .data(podaci)
+    .enter()
+    .append("circle")
+    .attr("cx", d => x(d.godina))
+    .attr("cy", d => y(d.visoko))
+    .attr("r", 4)
+    .attr("fill", "red");
+
+  svg.selectAll(".dot3")
+    .data(podaci)
+    .enter()
+    .append("circle")
+    .attr("cx", d => x(d.godina))
+    .attr("cy", d => y(d.mladi))
+    .attr("r", 4)
+    .attr("fill", "green");
+
+  var legend = svg.append("g")
+    .attr("transform", "translate(" + (width + 20) + ",20)");
+
+  legend.append("line")
+    .attr("x1", 0).attr("y1", 0)
+    .attr("x2", 20).attr("y2", 0)
+    .attr("stroke", "blue").attr("stroke-width", 3);
+
+  legend.append("text")
+    .attr("x", 30).attr("y", 5)
+    .text("Odgoj i opće obrazovanje");
+
+  legend.append("line")
+    .attr("x1", 0).attr("y1", 30)
+    .attr("x2", 20).attr("y2", 30)
+    .attr("stroke", "red").attr("stroke-width", 3);
+
+  legend.append("text")
+    .attr("x", 30).attr("y", 35)
+    .text("Visoko obrazovanje");
+
+  legend.append("line")
+    .attr("x1", 0).attr("y1", 60)
+    .attr("x2", 20).attr("y2", 60)
+    .attr("stroke", "green").attr("stroke-width", 3);
+
+  legend.append("text")
+    .attr("x", 30).attr("y", 65)
+    .text("Mladi");
+
+</script>
+
+</body>
+</html>

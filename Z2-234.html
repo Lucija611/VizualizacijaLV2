@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <title>Zadatak 2 3 4 - Erasmus</title>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .axis-label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<script>
+
+  var erasmus = [
+    {
+      "Natječajna godina": 2021,
+      "Status": "Prijave",
+      "Odgoj i opće obrazovanje": 84,
+      "Strukovno obrazovanje i osposobljavanje": 50,
+      "Visoko obrazovanje": 38,
+      "Obrazovanje odraslih": 19,
+      "Mladi": 122
+    }
+  ];
+
+  var redak = erasmus[0];
+
+  var podaci = [
+    { sektor: "Odgoj i opće obrazovanje", vrijednost: redak["Odgoj i opće obrazovanje"] },
+    { sektor: "Strukovno obrazovanje i osposobljavanje", vrijednost: redak["Strukovno obrazovanje i osposobljavanje"] },
+    { sektor: "Visoko obrazovanje", vrijednost: redak["Visoko obrazovanje"] },
+    { sektor: "Obrazovanje odraslih", vrijednost: redak["Obrazovanje odraslih"] },
+    { sektor: "Mladi", vrijednost: redak["Mladi"] }
+  ];
+
+  var margin = { top: 60, right: 20, bottom: 140, left: 90 };
+  var width = 1000 - margin.left - margin.right;
+  var height = 550 - margin.top - margin.bottom;
+
+  var svg = d3.select("body")
+    .append("svg")
+    .attr("width", width + margin.left + margin.right)
+    .attr("height", height + margin.top + margin.bottom)
+    .append("g")
+    .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+  var boje = d3.scaleOrdinal()
+    .domain(podaci.map(d => d.sektor))
+    .range([
+        "blue",
+        "red",
+        "green",
+        "orange",
+        "purple",
+        "brown",
+        "pink",
+        "gray",
+        "yellow",
+        "cyan"
+    ]);
+
+  var x = d3.scaleBand()
+    .domain(podaci.map(d => d.sektor))
+    .range([0, width])
+    .padding(0.2);
+
+  var y = d3.scaleLinear()
+    .domain([0, d3.max(podaci, d => d.vrijednost)])
+    .nice()
+    .range([height, 0]);
+
+  svg.selectAll("rect")
+    .data(podaci)
+    .enter()
+    .append("rect")
+    .attr("x", d => x(d.sektor))
+    .attr("y", d => y(d.vrijednost))
+    .attr("width", x.bandwidth())
+    .attr("height", d => height - y(d.vrijednost))
+    .attr("fill", d => boje(d.sektor));
+
+  svg.append("g")
+    .attr("transform", "translate(0," + height + ")")
+    .call(d3.axisBottom(x))
+    .selectAll("text")
+    .attr("transform", "rotate(-30)")
+    .style("text-anchor", "end");
+
+  svg.append("g")
+    .call(d3.axisLeft(y));
+
+  svg.append("text")
+    .attr("class", "axis-label")
+    .attr("x", width / 2)
+    .attr("y", height + 120)
+    .attr("text-anchor", "middle")
+    .text("Sektor");
+
+  svg.append("text")
+    .attr("class", "axis-label")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -height / 2)
+    .attr("y", -60)
+    .attr("text-anchor", "middle")
+    .text("Broj projekata");
+
+  svg.append("text")
+    .attr("class", "title")
+    .attr("x", width / 2)
+    .attr("y", -20)
+    .attr("text-anchor", "middle")
+    .text("Erasmus projekti 2021 - Prijave");
+
+</script>
+
+</body>
+</html>
